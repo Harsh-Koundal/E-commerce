@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { getData, postData, updateData, deleteData } from "../lib/api";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "./AuthContext";
 import { toast } from "react-toastify";
 
 const CartContext = createContext();
