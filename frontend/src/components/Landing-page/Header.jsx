@@ -31,20 +31,23 @@ const Header = () => {
   const dropdownRef = useRef(null);
   const sidebarRef = useRef(null);
   const toggleDropdown = () => setDropdownOpen((prev) => !prev);
-  useEffect(() => {
-    const vendor = JSON.parse(localStorage.getItem("vendorInfo"));
-    if (user && user?.isAdmin) {
-      setIsAdmin(true);
-      setIsVendorLoggedIn(false);
-    } else if (vendor) {
-      setVendorName(vendor.pressName);
-      setIsVendorLoggedIn(true);
-      setIsAdmin(false);
-    } else {
-      setIsAdmin(false);
-      setIsVendorLoggedIn(false);
-    }
-  }, [user]);
+useEffect(() => {
+  const vendor = JSON.parse(localStorage.getItem("vendorInfo"));
+
+  if (user && user.isAdmin) {
+    setIsAdmin(true);
+    setIsVendorLoggedIn(false);
+  } else if (vendor) {
+    setVendorName(vendor.pressName);
+    setIsVendorLoggedIn(true);
+    setIsAdmin(false);
+  } else {
+    setIsAdmin(false);
+    setIsVendorLoggedIn(false);
+  }
+}, [user, localStorage.getItem("token")]);
+
+
   const handleLogout = () => {
     logout();
     localStorage.removeItem("vendorInfo");

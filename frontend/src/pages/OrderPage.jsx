@@ -134,6 +134,11 @@ const OrderPage = () => {
   const {user}=useAuth();
 useEffect(() => {
   if (!categoryId) return;
+  if(!token && !vendorToken) {
+    toast.error("Please login to proceed!")
+    navigate("/login");
+    return;
+  }
 
   const fetchCategory = async () => {
     const base = import.meta.env.VITE_REACT_APP_BACKEND_BASEURL;

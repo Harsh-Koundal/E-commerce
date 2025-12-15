@@ -6,7 +6,7 @@ const AdminOrderManagement = () => {
   return (
     <div>
         <AdminDocumentDashboard />
-        <AdminAccessoryDashboard />
+        {/* <AdminAccessoryDashboard /> */}
     </div>
   )
 }

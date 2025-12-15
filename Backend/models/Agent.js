@@ -7,7 +7,7 @@ const agentSchema = new mongoose.Schema(
     name: { type: String, required: true },
     phone: { type: String, required: true, unique: true },
     password: { type: String, required: true },
-    vehicle: { type: String },
+    vehicle: { type: String ,required:true},
     status: { type: String, enum: ["online", "offline"], default: "offline" },
     earnings: { type: Number, default: 0 },
     location: {

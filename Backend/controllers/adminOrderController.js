@@ -16,7 +16,7 @@ export const getAllOrders = async (req, res) => {
     // Find orders that have successful payments
     const orders = await Order.find({ 
       _id: { $in: paidOrderIds }
-    }).populate("user", "name email");
+    });
     
     return sendResponse(res, 200, "Orders fetched successfully", "success", orders);
   } catch (error) {
