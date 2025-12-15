@@ -70,6 +70,7 @@ import ReportsPage from "./components/Admin-Dashboard/ReportPage";
 import TransactionsPage from "./components/Admin-Dashboard/TransactionPage";
 import EditBlog from "./components/Admin-Dashboard/EditBlog";
 import InvoiceSummary from "./components/Orders/Confirmations";
+import Products from "./pages/Products";
 
 
 // Custom Protected Route for Admin and Authorized Vendors
@@ -132,6 +133,7 @@ function App() {
         />
         <Route path="/category/:categoryId" element={<CategoryDetails />} />
         <Route path="/document-printing" element={<DocumentPrinting />} />
+        <Route path="/products" element={<Products />} />
         <Route path="/contact-cards" element={<ContactCards />} />
         <Route path="/stamp-inks" element={<StampInks />} />
         <Route path="/stationery" element={<Stationery />} />

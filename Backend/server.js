@@ -49,6 +49,7 @@ import orderActionsRoutes from "./routes/orderActionRoutes.js";
 import vendorRevenueRoutes from "./routes/vendorRevenueRoutes.js";
 import deliveryRoutes from "./routes/deliveryRoutes.js";
 import deliveryAgentRoutes from "./routes/deliveryAgentRoutes.js";
+import productsRoutes from "./routes/productsRoutes.js";
 dotenv.config();
 const app = express();
 
@@ -128,6 +129,7 @@ app.use("/api/cart", cartRoutes);
 app.use("/api/saved-designs", savedDesignRoutes);
 
 app.use("/api/document", documentRouter);
+app.use("/api/products",productsRoutes);
 
 app.use("/api/support", supportRoutes);
 app.use("/api/user", loyaltyRoutes);
@@ -141,7 +143,7 @@ app.use("/api/policies", policiesRoutes);
 app.use("/api/price", priceRoutes);
 app.use("/api/delivery", estimateRoutes);
 app.use("/api/loyalty", loyaltyAdminRoutes);
-app.use("/api/admin/orders", adminOrderRoutes);
+app.use("/api/admin/order", adminOrderRoutes);
 app.use("/api/orders/actions", orderActionsRoutes);
 
 app.use("/api/delivery", deliveryRoutes);

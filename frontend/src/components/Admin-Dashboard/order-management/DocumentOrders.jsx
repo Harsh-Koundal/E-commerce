@@ -20,7 +20,7 @@ const AdminDocumentDashboard = () => {
     const [error, setError] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [ordersPerPage] = useState(9);
-    const {id}=useParams();
+    const { id } = useParams();
     const [filters, setFilters] = useState({
         orderId: "",
         transactionId: "",
@@ -28,22 +28,17 @@ const AdminDocumentDashboard = () => {
         status: "",
     });
 
-    const [vendors] = useState([
-        { _id: "v1", name: "Printify Solutions", email: "printify@example.com" },
-        { _id: "v2", name: "PaperWorks India", email: "paperworks@example.com" },
-        { _id: "v3", name: "Rapid Print Hub", email: "rapidprint@example.com" },
-    ]);
-
     useEffect(() => {
         const fetchOrders = async () => {
             try {
                 const token = localStorage.getItem("token");
-                const res = await axios.get(`${import.meta.env.VITE_REACT_APP_BACKEND_BASEURL}/api/admin/orders`, {
+                const res = await axios.get(`${import.meta.env.VITE_REACT_APP_BACKEND_BASEURL}/api/admin/order`, {
                     headers: { Authorization: `Bearer ${token}` },
                 });
                 // console.log(res)
                 setOrders(res.data.data);
                 setFilteredOrders(res.data.data);
+                console.log(res.data.data);
             } catch (err) {
                 console.error("Error fetching orders:", err);
                 setError("Failed to load orders. Please try again.");
@@ -88,7 +83,9 @@ const AdminDocumentDashboard = () => {
 
     const indexOfLastOrder = currentPage * ordersPerPage;
     const indexOfFirstOrder = indexOfLastOrder - ordersPerPage;
-    const currentOrders = filteredOrders.slice(indexOfFirstOrder, indexOfLastOrder);
+    const currentOrders = Array.isArray(filteredOrders)
+        ? filteredOrders.slice(indexOfFirstOrder, indexOfLastOrder)
+        : [];
 
     const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
@@ -118,7 +115,7 @@ const AdminDocumentDashboard = () => {
     return (
         <div className="p-6 bg-gray-50 min-h-screen">
             <div className="max-w-7xl mx-auto">
-                <h2 className="text-3xl font-bold mb-6 text-gray-800">Document Printing Orders</h2>
+                <h2 className="text-3xl font-bold mb-6 text-gray-800">Orders</h2>
 
                 {/* Filters Section */}
                 <div className="bg-white p-6 rounded-lg shadow-md mb-6">
@@ -179,7 +176,7 @@ const AdminDocumentDashboard = () => {
                                     }`}
                             >
                                 <p className="text-sm font-medium text-gray-800">#{order.orderId?.split("-").pop().toUpperCase()}</p>
-                                <p className="text-xs text-gray-500 truncate">{order.userId?.email || "N/A"}</p>
+                                <p className="text-xs text-gray-500 truncate">{order.customerDetails.email || "N/A"}</p>
                             </div>
                         ))}
 
@@ -251,8 +248,7 @@ const AdminDocumentDashboard = () => {
                                         <Package className="w-4 h-4 text-gray-500 mt-1 flex-shrink-0" />
                                         <div className="flex-1 min-w-0">
                                             <p className="text-xs text-gray-500">Category</p>
-                                            <p className="text-sm font-medium text-gray-800">{selectedOrder.categoryId?.name || "No Category"}</p>
-                                            {selectedOrder.subCategory && <p className="text-xs text-gray-600">{selectedOrder.subCategory}</p>}
+                                            <p className="text-sm font-medium text-gray-800">{selectedOrder?.subCategory?.toUpperCase() || "No Category"}</p>
                                         </div>
                                     </div>
 
@@ -268,6 +264,14 @@ const AdminDocumentDashboard = () => {
                                             <div><span className="text-gray-600">Quality:</span> <span className="font-medium">{selectedOrder.printQuality || "N/A"}</span></div>
                                             <div><span className="text-gray-600">Binding:</span> <span className="font-medium">{selectedOrder.binding || "N/A"}</span></div>
                                             <div><span className="text-gray-600">Lamination:</span> <span className="font-medium">{selectedOrder.lamination || "N/A"}</span></div>
+                                            <span className={`font-medium ${selectedOrder.vendorStatus === "pending" ? "text-yellow-600" :
+                                                selectedOrder.vendorStatus === "confirmed" ? "text-green-600" :
+                                                    selectedOrder.vendorStatus === "rejected" ? "text-red-600" :
+                                                        "text-gray-600"
+                                                }`}>
+                                                <span className="text-gray-800 font-bold" >Vendor Status:</span> {selectedOrder.vendorStatus}
+                                            </span>
+
                                         </div>
                                     </div>
 
@@ -305,8 +309,12 @@ const AdminDocumentDashboard = () => {
                                     </div>
 
                                     {/* Vendor assignment */}
-                                    <VendorAssign pincode={selectedOrder.customerDetails?.pincode} order={selectedOrder} />
-                                   
+                                    <VendorAssign
+                                        pincode={selectedOrder.customerDetails?.pincode}
+                                        order={selectedOrder}
+                                        setSelectedOrder={setSelectedOrder}
+                                    />
+
                                     {/* Payment Info */}
                                     <div className="flex items-start space-x-2 border-t pt-3">
                                         <CreditCard className="w-4 h-4 text-gray-500 mt-1 flex-shrink-0" />
@@ -343,7 +351,7 @@ export default AdminDocumentDashboard;
 
 
 
-const VendorAssign = ({ pincode, order }) => {
+const VendorAssign = ({ pincode, order, setSelectedOrder }) => {
     const [vendors, setVendors] = useState([]);
     const [selectedVendor, setSelectedVendor] = useState(order?.vendor?._id || "");
     const [loading, setLoading] = useState(false);
@@ -355,7 +363,7 @@ const VendorAssign = ({ pincode, order }) => {
         const fetchVendors = async () => {
             setLoading(true);
             try {
-                const res = await axios.get(`http://localhost:5020/api/vendor/vendors?pincode=${pincode}`);
+                const res = await axios.get(`${import.meta.env.VITE_REACT_APP_BACKEND_BASEURL}/api/vendor/vendors?pincode=${pincode}`);
                 if (res.data?.data) setVendors(res.data.data);
             } catch (err) {
                 console.error("Error fetching vendors:", err);
@@ -382,7 +390,19 @@ const VendorAssign = ({ pincode, order }) => {
             );
 
             if (res.data.type === "success") {
-                alert(` Assigned ${vendor.name} to Order ${order.orderId} successfully`);
+                alert(`Assigned ${vendor.name} to Order ${order.orderId} successfully`);
+
+                setSelectedOrder(prev => ({
+                    ...prev,
+                    vendor: {
+                        _id: vendor._id,
+                        name: vendor.name,
+                        pressName: vendor.pressName,
+                        email: vendor.email
+                    },
+                    vendorStatus: "pending"
+                }));
+
                 console.log("Updated Order:", res.data.data);
             } else {
                 alert("Failed to assign vendor");
@@ -392,6 +412,7 @@ const VendorAssign = ({ pincode, order }) => {
             alert("Error assigning vendor");
         }
     };
+
 
     return (
         <>

@@ -38,8 +38,10 @@ export const AuthProvider = ({ children }) => {
       const { user, token, message } = res.data.data;
       const userData = { ...user, isAdmin: user.isAdmin || false };
 
-      localStorage.setItem("user", JSON.stringify(userData));
+      const expiry = Date.now() + 7 * 24 * 60 * 60 * 1000;
+      localStorage.setItem("expiry", expiry);
       localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(userData));
       setUser(userData);
 
       toast.success(message || "Login successful!");
@@ -58,6 +60,22 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
     }
   };
+  useEffect(() => {
+  const checkExpiry = () => {
+    const expiry = Number(localStorage.getItem("expiry"));
+    const token = localStorage.getItem("token");
+
+    if (!token) return;
+
+    if (expiry && Date.now() > expiry) {
+      logout();
+    }
+  };
+
+  const interval = setInterval(checkExpiry, 60 * 1000);
+  return () => clearInterval(interval);
+}, []);
+
 
   // Normal signup
   const signup = async (userData) => {
@@ -157,8 +175,10 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("token");
+    localStorage.removeItem("expiry");
+    localStorage.removeItem("vendorToken");
     setUser(null);
-    window.location.href = "/";
+    navigate("/");
   };
 
   return (

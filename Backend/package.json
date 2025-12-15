@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "swagger": "node swagger.js",
-    "dev": "nodemon server.js && node server.js",
+    "dev": "npm run swagger && node server.js",
     "start": "node server.js"
   },
   "keywords": [],
@@ -31,6 +31,7 @@
     "multer": "^2.0.2",
     "multer-storage-cloudinary": "^4.0.0",
     "nodemailer": "^6.10.1",
+    "nodemon": "^3.1.9",
     "otp-generator": "^4.0.1",
     "path": "^0.12.7",
     "pdf-parse": "^1.1.1",
@@ -44,7 +45,6 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
-    "@types/glob": "^8.1.0",
-    "nodemon": "^3.1.11"
+    "@types/glob": "^8.1.0"
   }
 }

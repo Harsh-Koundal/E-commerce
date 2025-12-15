@@ -24,11 +24,22 @@ const OrderManagement = () => {
             headers: { Authorization: `Bearer ${token}` },
           }
         );
-        
+
         // Combine main and accessory orders
         const mainOrders = res.data?.data?.orders || [];
         const accessoryOrders = res.data?.data?.accessoryOrders || [];
-        setOrders([...mainOrders, ...accessoryOrders]);
+        const formattedOrders = [...mainOrders, ...accessoryOrders].map((order) => ({
+          id: order.orderId,
+          customerName: order.userId?.fullName,
+          address: order.userId?.address || "-",
+          product: order.paperType || order.binding || order.colorType || "-",
+          quantity: order.numCopies,
+          total: order.totalCost,
+          status: order.vendorStatus || order.status,
+          raw: order, 
+        }));
+        setOrders(formattedOrders);
+
         console.log("Fetched orders:", [...mainOrders, ...accessoryOrders]);
       } catch (err) {
         console.error("Error fetching orders:", err);
@@ -46,7 +57,7 @@ const OrderManagement = () => {
       if (newStatus === "completed")
         endpoint = `/api/vendor/order/${orderId}/completed`;
       else if (newStatus === "approved")
-        endpoint = `/api/vendor/order/${orderId}/approve`;
+        endpoint = `/api/vendor/order/${orderId}/confirm`;
       else if (newStatus === "rejected")
         endpoint = `/api/vendor/order/${orderId}/reject`;
 
@@ -142,26 +153,32 @@ const OrderManagement = () => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {orders.map((order) => (
-                <tr key={order._id}>
+              {orders.map((order, idx) => (
+                <tr key={idx}>
                   <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    {order._id}
+                    {order.id}
                   </td>
+
                   <td className="px-6 py-4 text-sm text-gray-900">
-                    {order.customerDetails?.name || "-"}
+                    {order.customerName || "-"}
                   </td>
+
                   <td className="px-6 py-4 text-sm text-gray-900">
-                    {order.subCategory || "-"}
+                    {order.product || "-"}
                   </td>
+
                   <td className="px-6 py-4 text-sm text-gray-900">
-                    {order.numCopies ?? "-"}
+                    {order.quantity ?? "-"}
                   </td>
+
                   <td className="px-6 py-4 text-sm text-gray-900">
-                    ₹{order.totalCost ?? "-"}
+                    ₹{order.total ?? "-"}
                   </td>
+
                   <td className="px-6 py-4 text-sm text-gray-900">
-                    {order.customerDetails?.address || "-"}
+                    {order.address || "-"}
                   </td>
+
                   <td className="px-6 py-4">
                     <span
                       className={`px-2 py-1 inline-flex text-xs font-semibold rounded-full ${getStatusColor(
@@ -174,6 +191,7 @@ const OrderManagement = () => {
                       </span>
                     </span>
                   </td>
+
                   <td className="px-6 py-4 text-sm font-medium">
                     <button
                       onClick={() => setSelectedOrder(order)}
@@ -185,6 +203,7 @@ const OrderManagement = () => {
                 </tr>
               ))}
             </tbody>
+
           </table>
         </div>
       </div>
@@ -196,7 +215,7 @@ const OrderManagement = () => {
             <div className="mt-3">
               <div className="flex justify-between items-center mb-4">
                 <h3 className="text-lg font-bold text-gray-900">
-                  Order Details - {selectedOrder._id}
+                  Order Details - {selectedOrder.id}
                 </h3>
                 <button
                   onClick={() => setSelectedOrder(null)}
@@ -207,24 +226,41 @@ const OrderManagement = () => {
               </div>
 
               <div className="space-y-4">
-                <p>
-                  <b>Product:</b> {selectedOrder.subCategory || "-"}
-                </p>
-                <p>
-                  <b>Quantity:</b> {selectedOrder.numCopies ?? "-"}
-                </p>
-                <p>
-                  <b>Customer:</b> {selectedOrder.customerDetails?.name || "-"}
-                </p>
-                <p>
-                  <b>Total:</b> ₹{selectedOrder.totalCost ?? "-"}
-                </p>
-                <p>
-                  <b>Address:</b> {selectedOrder.customerDetails?.address || "-"}
-                </p>
-                <p>
-                  <b>Status:</b> {selectedOrder.status}
-                </p>
+                {/* File URLs */}
+                <div>
+                  <b>Files:</b>
+                  <div className="flex flex-col space-y-2 mt-1">
+                    {selectedOrder.raw?.files?.length > 0 ? (
+                      selectedOrder.raw.files.map((file, idx) => (
+                        <a
+                          key={idx}
+                          href={file.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-blue-600 underline break-all"
+                        >
+                          {file.originalname}
+                        </a>
+                      ))
+                    ) : (
+                      <span>No files uploaded</span>
+                    )}
+                  </div>
+                </div>
+
+                <p><b>Pages:</b> {selectedOrder.raw.totalPages}</p>
+                <p><b>Copies:</b> {selectedOrder.quantity}</p>
+
+                <p><b>Paper Type:</b> {selectedOrder.raw.paperType}</p>
+                <p><b>Color Type:</b> {selectedOrder.raw.colorType}</p>
+                <p><b>Print Quality:</b> {selectedOrder.raw.printQuality}</p>
+                <p><b>Printed Sides:</b> {selectedOrder.raw.printedSides}</p>
+                <p><b>Binding:</b> {selectedOrder.raw.binding}</p>
+                <p><b>Lamination:</b> {selectedOrder.raw.lamination}</p>
+
+                <p><b>Total:</b> ₹{selectedOrder.total}</p>
+                <p><b>Payment Method:</b> {selectedOrder.raw.paymentMethod}</p>
+                <p><b>Status:</b> {selectedOrder.status}</p>
 
                 {/* Change Status */}
                 <div>
@@ -235,22 +271,21 @@ const OrderManagement = () => {
                     {["approved", "rejected", "completed"].map((status) => (
                       <button
                         key={status}
-                        onClick={() =>
-                          updateOrderStatus(selectedOrder._id, status)
-                        }
-                        className={`px-3 py-1 rounded-md text-xs font-medium border ${
-                          selectedOrder.status === status
+                        onClick={() => updateOrderStatus(selectedOrder.id, status)}
+                        className={`px-3 py-1 rounded-md text-xs font-medium border ${selectedOrder.status === status
                             ? "bg-blue-100 border-blue-500 text-blue-700"
                             : "bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
-                        }`}
+                          }`}
                       >
                         {status}
                       </button>
                     ))}
                   </div>
                 </div>
+
               </div>
 
+              {/* Footer */}
               <div className="flex justify-end space-x-3 pt-4">
                 <button
                   onClick={() => setSelectedOrder(null)}
@@ -259,10 +294,12 @@ const OrderManagement = () => {
                   Close
                 </button>
               </div>
+
             </div>
           </div>
         </div>
       )}
+
     </div>
   );
 };

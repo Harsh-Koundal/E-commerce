@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Category from "./models/Category.js";
 import AccessoryCategory from './models/AccessoryCategory.js';
+import Products from "./models/Products.js";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -36,7 +37,7 @@ const documentsCategories = [
         description: "High-quality certificate printing for academic and corporate needs.",
         image: "https://res.cloudinary.com/dygjpceyx/image/upload/v1764327852/certificate-image_riyuo8.png"
       },
-      
+
       {
         id: "visiting-card-printing",
         name: "Visiting Card Printing",
@@ -128,10 +129,10 @@ const documentsCategories = [
       "Cardstock": "Harder paper cover for durability",
     },
   },
- 
+
 ];
 const categories = [
-   {
+  {
     id: "3d-printing",
     name: "3D Printing",
     image: "https://res.cloudinary.com/di3caz3zz/image/upload/v1742808007/printEcom/3d-pront_fdknyg.webp",
@@ -150,7 +151,7 @@ const categories = [
 
 
 const accessoryCategories = [
-  { 
+  {
     id: 'accessory-printing',
     name: 'Accessory Printing',
     image: 'https://res.cloudinary.com/di3caz3zz/image/upload/v1742808006/printEcom/accesory-print_peuj1p.jpg',
@@ -411,8 +412,8 @@ const stationeryCategories = [
       {
         id: "id-card-printing",
         name: "ID Cards",
-        description:"Durable, professional ID cards for employees, students, or events.",
-        image: "https://res.cloudinary.com/du6lwwaqq/image/upload/v1763812470/id-cards_nroxmc.png", 
+        description: "Durable, professional ID cards for employees, students, or events.",
+        image: "https://res.cloudinary.com/du6lwwaqq/image/upload/v1763812470/id-cards_nroxmc.png",
       },
     ],
   },
@@ -504,12 +505,12 @@ const stampInkCategories = [
           "https://res.cloudinary.com/dygjpceyx/image/upload/v1764327860/inks_fcp8x4.png",
         material: "Oil-Based Ink",
         sizeOptions: ["10ml"],
-        colorOptions: ["Black", "Blue", "Red", "Green","UV Reactive"],
+        colorOptions: ["Black", "Blue", "Red", "Green", "UV Reactive"],
         customizationOptions: "Bottle size, color selection",
         baseCost: 30,
         customizationCosts: { color: 50 },
         availableSizes: ["10ml"],
-        availableColors: ["Black", "Blue", "Red", "Green","UV Reactive"],
+        availableColors: ["Black", "Blue", "Red", "Green", "UV Reactive"],
       },
     ],
   },
@@ -1090,6 +1091,20 @@ const seedDB = async () => {
 
     await AccessoryCategory.insertMany(clothingCategories);
     console.log('Clothing categories seeded successfully!');
+
+    await Products.deleteMany({});
+    await Products.insertMany([
+      ...documentsCategories,
+      ...stationeryCategories,
+      ...stampInkCategories,
+      ...posterSignsCategories,
+      ...labelStickerPackagingCategories,
+      ...mugsAlbumGiftCategories,
+      ...customDrinkwareCategories,
+      ...contactCardCategories,
+      ...clothingCategories,
+    ]);
+    console.log("Products seeded successfully!");
 
     mongoose.connection.close();
   } catch (error) {
